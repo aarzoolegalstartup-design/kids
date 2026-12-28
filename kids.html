@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="HINA little wardrobe: an interactive rail of soft children's clothing.">
+<title>HINA — Little Wardrobe</title>
+<link rel="icon" href="data:,">
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('pre')</script>
+<style>
+@font-face{font-family:'NS';src:url(https://fonts.gstatic.com/s/notosans/v42/o-0bIpQlx3QUlC5A4PNB6Ryti20_6n1iPHjc5a7duw.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{--wall:#ECE6EB;--ink:#32333F;--mut:#6A6B80;--val:#7173A6;--peri:#9D9FE4;--blush:#E9ACA9;--e:cubic-bezier(.2,.75,.2,1);--ns:1}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--wall);color:var(--ink);font-family:NS,system-ui,sans-serif;overflow:hidden;text-transform:uppercase;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-transform:uppercase;letter-spacing:inherit}
+a{color:inherit;text-decoration:none}
+svg{fill:none;stroke:currentColor;stroke-width:1}
+#wall{position:fixed;inset:0;background:radial-gradient(70% 80% at 80% 40%,#F1EBEF,transparent 70%),linear-gradient(90deg,#DED7DD,#E6E0E5 30%,#ECE6EB 60%,#EFE9ED)}
+#stage{position:fixed;inset:0;overflow:hidden}
+#frame{position:absolute;left:50%;top:50%;width:1440px;height:900px;transform-origin:0 0}
+#rail{position:absolute;inset:0;overflow:visible;stroke:none;clip-path:inset(-10% 0 0 -10%);transition:clip-path .7s cubic-bezier(.65,0,.25,1)}
+.detail #rail{clip-path:inset(-10% 46% 0 -10%)}
+#shadow{position:absolute;left:52px;width:600px;height:60px;z-index:1;background:radial-gradient(50% 50%,rgba(70,60,90,.14),transparent)}
+.g{position:absolute;left:0;top:0;pointer-events:none;background-repeat:no-repeat;background-size:3312px 2480px;transition:transform .55s var(--e),opacity .35s ease,filter .55s ease}
+.slow .g{transition:transform .7s cubic-bezier(.65,0,.25,1),opacity .55s,filter .55s}
+#ui{position:absolute;inset:0;z-index:300;pointer-events:none}
+#ui>*{pointer-events:auto}
+#info{position:absolute;left:1118px;top:198px;width:310px}
+#info,#pager{transition:transform .75s cubic-bezier(.65,0,.2,1),width .75s cubic-bezier(.65,0,.2,1)}
+.detail #info,.detail #pager{transform:translateX(-328px)}
+.m{display:block;overflow:hidden}
+.r{display:block;white-space:nowrap}
+.t{display:inline-block;transition:opacity .22s,transform .32s var(--e)}
+.t.out{opacity:0;transform:translateY(5px)}
+.count{font-size:11px;letter-spacing:.18em;color:var(--mut);height:18px}
+h1{margin-top:28px;font-size:31px;font-weight:300;letter-spacing:.14em;line-height:35px;min-height:70px}
+.rule{width:20px;height:1px;background:var(--mut);opacity:.7;margin-top:36px}
+#desc{margin-top:24px;width:300px;font-size:13px;letter-spacing:.088em;line-height:24px;color:var(--mut);text-transform:none}
+#specs{margin-top:54px;font-size:10px;letter-spacing:.16em;line-height:27px}
+#specs b{display:inline-block;width:117px;font-weight:400}
+#specs .t{color:var(--val);letter-spacing:.14em}
+#view{margin-top:50px;font-size:11px;letter-spacing:.2em;padding-bottom:7px;border-bottom:1px solid var(--ink);display:inline-flex;align-items:center;gap:14px}
+#pager{position:absolute;left:1118px;top:752px;width:270px;display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:.18em}
+.detail #pager{width:596px}
+#pager button{width:38px;height:24px}
+#pager svg{opacity:.55}
+#index{position:absolute;left:40px;top:250px;font-size:10px;letter-spacing:.18em;color:var(--mut)}
+#track{width:1px;height:77px;background:rgba(50,51,63,.18);margin:12px 0 19px 5px}
+#fill{height:100%;background:var(--ink);transform-origin:top;transition:transform .55s var(--e)}
+#foot,#hint{position:absolute;top:866px;font-size:10px;letter-spacing:.225em;color:var(--mut);white-space:nowrap}
+#foot{left:53px}
+#hint{left:723px;font-size:9.2px;letter-spacing:.2em}
+#hint svg{margin:0 14px;vertical-align:middle}
+nav{position:fixed;left:0;right:0;top:0;height:calc(42px*var(--ns));z-index:10;font-size:calc(10.5px*var(--ns));letter-spacing:.19em;pointer-events:none}
+nav>*{position:absolute;top:calc(14px*var(--ns));white-space:nowrap;pointer-events:auto}
+#logo{left:calc(57px*var(--ns));top:calc(9px*var(--ns));font-size:calc(24px*var(--ns));font-weight:300;letter-spacing:.56em;line-height:1}
+#links{left:50%;transform:translateX(-50%);display:flex;gap:calc(35px*var(--ns))}
+#links a{position:relative}
+#links a:after{content:"";position:absolute;left:0;right:.2em;bottom:-3px;height:1px;background:var(--ink)}
+#right{right:calc(54px*var(--ns));display:flex;align-items:center;gap:calc(34px*var(--ns))}
+#menu{display:flex;align-items:center;gap:calc(21px*var(--ns))}
+#burger{width:calc(25px*var(--ns));height:13px;background:repeating-linear-gradient(var(--ink) 0 1px,transparent 1px 6px)}
+#panel{position:absolute;left:1098px;top:118px;width:292px;height:700px;opacity:0;visibility:hidden;transform:translateX(46px);transition:opacity .45s,transform .7s var(--e),visibility 0s .45s;font-size:9.5px;letter-spacing:.2em;color:var(--mut)}
+.detail #panel{opacity:1;visibility:visible;transform:none;transition:opacity .45s .32s,transform .7s var(--e) .32s,visibility 0s .32s}
+#back{position:absolute;right:0;top:0;display:flex;gap:12px;align-items:center;color:var(--ink)}
+#head{position:absolute;top:52px;left:0;right:22px;display:flex;justify-content:space-between}
+#tabs{position:absolute;top:80px;left:0;right:22px;display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid rgba(50,51,63,.14)}
+#tabs button{position:relative;text-align:left;font-size:8.5px;letter-spacing:.16em;color:var(--mut);height:22px;white-space:nowrap}
+#tabs .on{color:var(--ink)}
+#tabs .on:after{content:"";position:absolute;left:0;right:14px;bottom:-1px;height:1px;background:var(--ink)}
+#box{position:absolute;top:110px;left:0;right:22px;height:470px;background:#F0EAF0;overflow:hidden}
+.l{position:absolute;inset:0;opacity:0;transform:scale(1.03);transition:opacity .45s,transform .9s var(--e)}
+.l.on{opacity:1;transform:none}
+.l i{position:absolute;background-repeat:no-repeat}
+#cap{position:absolute;top:596px;font-size:11px;letter-spacing:.06em;line-height:20px;text-transform:none}
+#scroll{position:absolute;right:0;top:80px;width:1px;height:520px;background:rgba(50,51,63,.12)}
+#thumb{position:absolute;left:-1px;width:3px;height:120px;border-radius:3px;background:rgba(50,51,63,.45);transition:top .5s var(--e)}
+.pre .g,.pre #rail,.pre nav,.pre .f{opacity:0}
+.pre .r{opacity:0;transform:translateY(105%)}
+#below{display:none}
+@media(max-width:820px){
+html,body{height:auto}
+body{overflow-x:hidden;overflow-y:auto}
+#stage{position:relative;height:64vh;min-height:430px;touch-action:pan-y}
+#frame{left:0}
+nav{position:absolute;height:52px}
+#logo{left:18px;top:16px;font-size:19px;letter-spacing:.5em}
+#links,#search,#index,#foot,#hint,#scroll{display:none}
+#right{right:18px;top:20px;font-size:10.5px}
+#menu{gap:14px}
+#burger{width:25px}
+#below{display:block;position:relative;padding:8px 22px 40px}
+#info,#pager,#panel{position:static;width:auto}
+.detail #info,.detail #pager{transform:none;width:auto}
+h1{margin-top:14px;font-size:26px;line-height:30px;min-height:60px}
+.rule{margin-top:18px}
+#desc{margin-top:18px;width:auto}
+#specs{margin-top:24px}
+#view{margin-top:26px}
+#pager{margin-top:34px}
+#panel{display:none;height:auto}
+.detail #panel{display:flex;flex-direction:column;margin-top:34px}
+#panel>*{position:static}
+#back{align-self:flex-end}
+#head{margin-top:30px}
+#tabs{margin-top:14px}
+#box{position:relative;height:auto;aspect-ratio:4/5;margin-top:8px}
+#cap{margin-top:16px}
+}
+@media(prefers-reduced-motion:reduce){*,*:after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="wall"></div>
+<nav>
+<a id="logo" href="/">HINA</a>
+<div id="links"><a href="#">CLOTHING</a><span>ACCESSORY</span><span>JOURNAL</span><span>ABOUT</span></div>
+<div id="right"><span id="search">SEARCH</span><span id="menu">MENU<i id="burger"></i></span></div>
+</nav>
+<main id="stage"><div id="frame">
+<svg id="rail" viewBox="0 0 1440 900"><defs><linearGradient id="tube" gradientUnits="userSpaceOnUse" x1="659" y1="209" x2="653" y2="219"><stop stop-color="#fff"/><stop offset=".55" stop-color="#F3F1F5"/><stop offset="1" stop-color="#C9C5D0"/></linearGradient></defs><polygon fill="url(#tube)" points="250,-55.3 1062,471.6 1065,477 250,-37.3"/></svg>
+<div id="shadow"></div>
+<div id="ui">
+<div id="index" class="f"><span id="num">01</span><div id="track"><div id="fill"></div></div>12</div>
+<div id="info">
+<div class="m count"><span class="r"><span class="t" data-k="count"></span></span></div>
+<h1><span class="m"><span class="r"><span class="t" data-k="t1"></span></span></span><span class="m"><span class="r"><span class="t" data-k="t2"></span></span></span></h1>
+<div class="rule f"></div>
+<p id="desc"><span class="m"><span class="r"><span class="t" data-k="d1"></span></span></span><span class="m"><span class="r"><span class="t" data-k="d2"></span></span></span></p>
+<div id="specs"><div class="m"><span class="r"><b>MATERIAL</b><span class="t" data-k="mat"></span></span></div><div class="m"><span class="r"><b>COLOUR</b><span class="t" data-k="col"></span></span></div><div class="m"><span class="r"><b>SIZE</b><span class="t" data-k="size"></span></span></div></div>
+<button id="view" class="f">VIEW DETAILS<svg width="10" height="10"><path d="M1 9 9 1M3 1h6v6"/></svg></button>
+</div>
+<div id="pager" class="f"><button id="prev" aria-label="Previous"><svg width="36" height="12"><path d="M36 6H1M6 1 1 6l5 5"/></svg></button><span class="t" data-k="count"></span><button id="next" aria-label="Next"><svg width="36" height="12"><path d="M0 6h35M30 1l5 5-5 5"/></svg></button></div>
+<div id="foot" class="f">HINA · LITTLE WARDROBE | 07</div>
+<div id="hint" class="f">CLICK TO PEEK<svg width="20" height="10"><path d="M1 5h18M5 1 1 5l4 4M15 1l4 4-4 4"/></svg>CLICK AGAIN TO FOLLOW</div>
+<aside id="panel">
+<button id="back">BACK TO COLLECTION<svg width="9" height="9"><path d="m1 1 7 7M8 1 1 8"/></svg></button>
+<div id="head"><span id="name"></span><span id="tn"></span></div>
+<div id="tabs"><button>01 / ON HANGER</button><button>02 / FABRIC</button><button>03 / DETAIL</button></div>
+<div id="box"><div class="l"><i></i></div><div class="l"><i></i></div><div class="l"><i></i></div></div>
+<p id="cap"></p>
+<div id="scroll"><div id="thumb"></div></div>
+</aside>
+</div>
+</div></main>
+<section id="below"></section>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,phone=()=>innerWidth<=820;
+const img=(n,w)=>'https://images.higgs.ai/?default=1&output=webp&url='+encodeURIComponent('https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261113_'+n+'.png')+'&w='+w+'&q=85';
+const SHEET=img('121624_09fa35c4-680e-46a5-b6a9-8acd429bce67',3312),SMOCK=img('121448_68442996-20c3-4f65-8f3d-56d2b6df8152',2048),FAB=img('132947_dc18692c-66e4-447b-a11e-167b3bcadefb',3312),DET=img('132948_27322be0-e8d1-436a-a229-09ef6371cb98',3312);
+const B=[[120,54,560,742,404],[982,56,508,708,1244],[1792,62,558,588,2067],[2638,54,514,726,2893],[110,865,596,652,406],[938,869,610,650,1234],[1844,855,456,718,2067],[2614,861,570,630,2895],[112,1661,592,712,407],[996,1661,492,716,1237],[1832,1663,478,714,2067],[2682,1673,434,630,2894]];
+const D=`SMOCK|DRESS|Soft brushed cotton with hand|smocking. Made for play and naps.|ORGANIC COTTON|PERIWINKLE / BLUSH / CLOUD|2
+MUSLIN|DRESS|Airy double gauze with little|flutter sleeves for warm days.|COTTON MUSLIN|CLOUD WHITE|2
+POINTELLE|CARDIGAN|Fine pointelle knit with wooden|buttons. Light and easy to layer.|COTTON KNIT|BLUSH|1
+DENIM|DUNGAREE|Washed soft denim with a full|skirt and adjustable straps.|COTTON DENIM|PERIWINKLE WASH|2
+RUFFLE|BLOUSE|Crinkled cotton with a wide|ruffle collar and puff sleeves.|COTTON CRINKLE|LILAC GREY|2
+BRODERIE|SMOCK|Broderie anglaise with frilled|shoulders and a roomy cut.|COTTON BRODERIE|CLOUD WHITE|2
+LINEN|PINAFORE|Washed linen with button straps|and two deep patch pockets.|LINEN 100%|BLUSH|2
+SOFT KNIT|JUMPER|Open-stitch cotton knit with a|gentle, easy round neck.|COTTON KNIT|PERIWINKLE|1
+FRILL|DRESS|Pintucked cotton with frilled|shoulders and elastic cuffs.|ORGANIC COTTON|CLOUD WHITE|2
+POCKET|PINAFORE|Soft twill with frilled straps|and pockets for small treasures.|COTTON TWILL|LILAC GREY|2
+GINGHAM|DRESS|Smocked gingham with short|puff sleeves for sunny days.|COTTON GINGHAM|BLUSH / CREAM|2
+QUILTED|VEST|Lightly quilted with wooden|buttons. Warm, never bulky.|COTTON QUILT|PALE PERIWINKLE|1`.split('\n').map(r=>r.split('|'));
+const HX=[352,440,505,565,620,670,716,758,796,831,863,893],T=[[352,.94],[435,.905],[545,.83],[670,.7],[778,.57],[878,.445],[958,.33],[1045,.19]];
+const sc=x=>{let i=1;while(i<T.length-1&&x>T[i][0])i++;const[a,p]=T[i-1],[b,q]=T[i];return p+(q-p)*Math.max(0,Math.min(1,(x-a)/(b-a)))};
+const Y=x=>5+.641*(x-330),frame=$('#frame'),stage=$('#stage'),box=$('#box'),two=n=>String(n).padStart(2,'0');
+let cur=0,hover=0,detail=false,tab=0,scale=1,last=0,wheel=0,textT,slowT,runT=[],parked={};
+const G=B.map(([x,y,w,h,hx])=>{const e=document.createElement('div');e.className='g';e.style.cssText=`width:${w}px;height:${h}px;background-image:url("${SHEET}");background-position:${-x}px ${-y}px;transform-origin:${hx-x}px 0`;frame.insertBefore(e,$('#ui'));return e});
+const slot=i=>(i-cur+12)%12;
+function place(i){
+ const j=slot(i),[x,,,h,hx]=B[i],park=i in parked;
+ let X=park?196:HX[j],S=park||!j?.93:sc(X),dx=0,dy=0,rot=0,op=park?0:1,f='none',e=G[i];
+ if(detail&&j&&!park){X=352+(X-352)*.36;S=sc(X);op=.62;f='blur(7px) saturate(.55) brightness(1.04)'}
+ if(hover&&!detail){if(j===hover){dx=38*S;dy=6;rot=-6;S*=1.035}else if(j>hover)dx=18*S}
+ e.style.transform=`translate(${X-(hx-x)+dx}px,${Y(X)-9*S+dy}px) rotate(${rot}deg) scale(${S})`;
+ e.style.opacity=op;e.style.filter=f;e.style.zIndex=park?101:100-j;
+ if(!j)$('#shadow').style.top=Y(352)+h*.93-26+'px';
+}
+const lay=()=>G.forEach((_,i)=>place(i));
+function snap(e,fn){e.style.transition='none';fn();e.offsetWidth;e.style.transition=''}
+function texts(now){
+ const d=D[cur],c=two(cur+1)+' / 12',v={count:c,t1:d[0],t2:d[1],d1:d[2],d2:d[3],mat:d[4],col:d[5],size:d[6]==='1'?'1Y / 2Y / 4Y':'2Y / 4Y / 6Y'};
+ $('#num').textContent=two(cur+1);$('#fill').style.transform=`scaleY(${(cur+1)/12})`;
+ const set=()=>$$('.t').forEach(e=>{e.textContent=v[e.dataset.k];e.classList.remove('out')});
+ clearTimeout(textT);
+ if(now||reduce)set();else{$$('.t').forEach(e=>e.classList.add('out'));textT=setTimeout(set,140)}
+}
+function step(dir){
+ if(performance.now()-last<95)return;last=performance.now();hover=0;
+ if(dir>0){
+  const old=cur;cur=(cur+1)%12;
+  if(!reduce){parked[old]=setTimeout(()=>{delete parked[old];snap(G[old],()=>{place(old);G[old].style.opacity=0});place(old)},360)}
+  lay();
+ }else{
+  const i=(cur+11)%12;clearTimeout(parked[i]);delete parked[i];
+  if(!reduce){parked[i]=0;snap(G[i],()=>{place(i);G[i].style.zIndex=200});delete parked[i]}
+  cur=i;requestAnimationFrame(lay);
+ }
+ texts();if(detail)fill();
+}
+const stopRun=()=>{runT.forEach(clearTimeout);runT=[]};
+function run(n){stopRun();hover=n;lay();runT=[setTimeout(()=>{for(let k=0;k<n;k++)runT.push(setTimeout(()=>step(1),k*120))},260)]}
+function crop(i,url,sw,sh,cx,cy,cw,ch,s,W,H){const l=$$('.l i')[i];l.style.cssText=`left:0;top:0;width:${W}px;height:${H}px;background-image:url("${url}");background-size:${sw*s}px ${sh*s}px;background-position:${(W-cw*s)/2-cx*s}px ${(H-ch*s)/2-cy*s}px`;return l}
+function fill(){
+ const W=box.clientWidth,H=box.clientHeight;if(!W)return;
+ if(!cur){
+  const s=W/990;crop(0,SMOCK,2048,2048,8,8,990,990,s,W,W).style.top=(H-W)/2+'px';
+  const m=Math.max(W,H)/995;crop(1,SMOCK,2048,2048,6,1047,995,995,m,W,H);crop(2,SMOCK,2048,2048,1047,6,995,995,m,W,H);
+ }else{
+  const[x,y,w,h]=B[cur],s=Math.min(.9*W/w,.88*H/h),l=crop(0,SHEET,3312,2480,x,y,w,h,s,w*s,h*s);l.style.left=(W-w*s)/2+'px';l.style.top=(H-h*s)/2+'px';
+  const c=cur%4,r=cur/4|0;
+  [[FAB,[[0,805],[836,1638],[1668,2476],[2506,3311]],[[0,803],[834,1633],[1664,2479]]],[DET,[[0,811],[842,1640],[1671,2470],[2501,3311]],[[0,804],[835,1635],[1668,2479]]]].forEach(([u,X,Yr],k)=>{const cx=X[c][0]+6,cy=Yr[r][0]+6,cw=X[c][1]-6-cx,ch=Yr[r][1]-6-cy;crop(k+1,u,3312,2480,cx,cy,cw,ch,Math.max(W/cw,H/ch),W,H)});
+ }
+}
+function setTab(n){tab=n;$$('.l').forEach((e,i)=>e.classList.toggle('on',i===n));$$('#tabs button').forEach((e,i)=>e.classList.toggle('on',i===n));
+ $('#name').textContent=['ON HANGER','FABRIC','DETAIL'][n];$('#tn').textContent=two(n+1)+' / 03';$('#thumb').style.top=n*200+'px';
+ $('#cap').textContent=['Hung on a little wooden hanger.','Soft to the touch, washed for comfort.','Small touches, sewn to last.'][n]}
+function toggle(on=!detail){
+ if(on===detail)return;stopRun();detail=on;hover=0;
+ document.body.classList.add('slow');clearTimeout(slowT);slowT=setTimeout(()=>document.body.classList.remove('slow'),760);
+ document.body.classList.toggle('detail',on);lay();
+ if(on){setTab(0);fill();if(phone())setTimeout(()=>$('#panel').scrollIntoView({behavior:reduce?'auto':'smooth'}),60)}
+}
+function hit(ev){
+ const r=frame.getBoundingClientRect(),px=(ev.clientX-r.left)/scale,py=(ev.clientY-r.top)/scale;
+ const span=j=>{const i=(cur+j)%12,[x,,w,h,hx]=B[i],X=HX[j],S=j?sc(X):.93,t=Y(X)-9*S;return{l:X-(hx-x)*S,r:X+(x+w-hx)*S,t,b:t+h*S}};
+ const f=span(0);if(px>=f.l+30&&px<=f.r-20&&py>=f.t+60&&py<=f.b)return 0;
+ for(let j=1;j<12;j++){const p=span(j);if(p.r-6>=px)return py>=p.t+40&&py<=p.b-10&&px>f.r-20?j:-1}
+ return -1;
+}
+stage.addEventListener('pointermove',e=>{
+ if(e.pointerType!=='mouse'||detail)return;
+ const n=e.target.closest('button,#info,#panel')?-1:hit(e);stage.style.cursor=n>=0?'pointer':'';
+ if(Math.max(n,0)!==hover){hover=Math.max(n,0);lay()}
+});
+stage.addEventListener('pointerleave',()=>{if(hover){hover=0;lay()}});
+stage.addEventListener('click',e=>{
+ if(e.target.closest('button,#info,#panel,#pager'))return;
+ const n=hit(e);if(n===0)toggle();else if(n>0&&!detail)run(n);
+});
+const go=d=>{stopRun();step(d)};
+$('#next').onclick=()=>go(1);$('#prev').onclick=()=>go(-1);
+$('#view').onclick=()=>toggle(true);$('#back').onclick=()=>toggle(false);
+$$('#tabs button').forEach((b,i)=>b.onclick=()=>setTab(i));
+addEventListener('keydown',e=>{
+ if(e.key==='Escape')toggle(false);
+ const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(d){e.preventDefault();go(d)}
+});
+addEventListener('wheel',e=>{if(phone())return;e.preventDefault();wheel+=e.deltaY+e.deltaX;if(Math.abs(wheel)>40){go(Math.sign(wheel));wheel=0}},{passive:false});
+let tx,ty;
+stage.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+stage.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>36&&Math.abs(dx)>Math.abs(dy))go(dx<0?1:-1)});
+let wasPhone=false;
+function fit(){
+ const vw=innerWidth,vh=innerHeight,p=phone(),ui=$('#ui');
+ document.documentElement.style.setProperty('--ns',Math.max(.62,Math.min(1,vw/1440)));
+ if(p!==wasPhone){wasPhone=p;
+  if(p)$('#below').append($('#info'),$('#pager'),$('#panel'));
+  else{ui.insertBefore($('#info'),$('#foot'));ui.insertBefore($('#pager'),$('#foot'));ui.append($('#panel'))}}
+ if(p){const h=stage.clientHeight;scale=h/780;const x=Math.min(0,Math.max(vw-1100*scale,(vw-760*scale)/2-40*scale));frame.style.transform=`translate(${x}px,${-h/2-20*scale}px) scale(${scale})`}
+ else{scale=Math.min(Math.max(vw/1440,vh/900),vh/870,vw/1380);frame.style.transform=`translate(${-720*scale}px,${-450*scale}px) scale(${scale})`}
+ if(detail)fill();
+}
+addEventListener('resize',fit);
+fit();G.forEach(e=>snap(e,()=>{}));lay();texts(true);setTab(0);
+const probe=new Image();probe.crossOrigin='anonymous';probe.onload=()=>{try{const c=document.createElement('canvas').getContext('2d');c.drawImage(probe,20,20,1,1,0,0,1,1);const[r,g,b]=c.getImageData(0,0,1,1).data;box.style.background=`rgb(${r},${g},${b})`}catch{}};probe.src=SMOCK;
+function intro(){
+ const root=document.documentElement;if(!root.classList.contains('pre'))return;root.classList.remove('pre');
+ const a=(e,k,duration,delay)=>e.animate(k,{duration,delay,easing:'cubic-bezier(.2,.75,.2,1)',fill:'backwards'}),fade=[{opacity:0},{opacity:1}];
+ a($('#rail'),[{opacity:0,clipPath:'inset(-10% 100% 0 -10%)'},{opacity:1,clipPath:'inset(-10% 0 0 -10%)'}],1000,100);
+ a($('nav'),fade,900,200);
+ G.forEach((e,i)=>a(e,[{opacity:0,translate:'0 -14px'},{opacity:1,translate:'0 0'}],900,250+slot(i)*35));
+ $$('.r').forEach((e,i)=>a(e,[{opacity:0,transform:'translateY(105%)'},{opacity:1,transform:'none'}],1000,650+i*70));
+ ['#index','.rule','#view','#pager','#foot','#hint'].forEach((s,i)=>a($(s),fade,900,900+i*70));
+}
+addEventListener('load',intro);setTimeout(()=>document.documentElement.classList.remove('pre'),4000);
+</script>
+</body>
+</html>
